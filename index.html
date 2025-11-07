@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teachable Certificate Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      width: 420px;
+      background: white;
+      border-right: 1px solid #ddd;
+      overflow-y: auto;
+      padding: 30px;
+    }
+
+    .app-header {
+      margin-bottom: 30px;
+    }
+
+    .app-header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+      color: #2c3e50;
+    }
+
+    .app-header p {
+      font-size: 14px;
+      color: #7f8c8d;
+    }
+
+    .control-section {
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: #2c3e50;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #667eea;
+    }
+
+    .control-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #555;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="color"],
+    input[type="number"],
+    input[type="file"],
+    input[type="range"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus,
+    input[type="color"]:focus,
+    input[type="number"]:focus,
+    input[type="file"]:focus,
+    input[type="range"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    input[type="color"] {
+      height: 40px;
+      cursor: pointer;
+    }
+
+    input[type="file"] {
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      cursor: pointer;
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .checkbox-group label {
+      margin: 0;
+      cursor: pointer;
+      font-weight: normal;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 15px;
+      margin-top: 8px;
+    }
+
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .radio-option input[type="radio"] {
+      cursor: pointer;
+    }
+
+    .radio-option label {
+      margin: 0;
+      cursor: pointer;
+      font-weight: normal;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #667eea;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover {
+      background: #5568d3;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .export-button {
+      background: #27ae60;
+    }
+
+    .export-button:hover {
+      background: #229954;
+    }
+
+    .reset-button {
+      margin-top: 10px;
+      background: #95a5a6;
+    }
+
+    .reset-button:hover {
+      background: #7f8c8d;
+    }
+
+    .small-text {
+      font-size: 12px;
+      color: #95a5a6;
+      margin-top: 5px;
+    }
+
+    .range-value {
+      display: inline-block;
+      margin-left: 10px;
+      font-weight: 600;
+      color: #667eea;
+    }
+
+    /* Preview Panel */
+    .preview-panel {
+      flex: 1;
+      padding: 40px;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #e8e8e8;
+    }
+
+    .preview-wrapper {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+
+    .preview-label {
+      text-align: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #7f8c8d;
+    }
+
+    /* Certificate Preview Styles */
+    #certificatePreview {
+      transform: scale(0.8);
+      transform-origin: top center;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      padding-bottom: 20px;
+      border-radius: 8px;
+      max-width: 800px;
+      max-height: 80vh;
+      overflow: visible;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-scroll-area {
+      overflow-y: auto;
+      flex: 1;
+      margin-bottom: 15px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h2 {
+      font-size: 20px;
+      color: #2c3e50;
+    }
+
+    .close-button {
+      background: none;
+      border: none;
+      font-size: 24px;
+      color: #95a5a6;
+      cursor: pointer;
+      width: auto;
+      padding: 0;
+    }
+
+    .close-button:hover {
+      color: #2c3e50;
+    }
+
+    .code-output {
+      background: #2c3e50;
+      color: #ecf0f1;
+      padding: 15px;
+      border-radius: 4px;
+      font-family: 'Monaco', 'Menlo', monospace;
+      font-size: 11px;
+      overflow-x: auto;
+      overflow-y: auto;
+      max-height: 300px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .instructions {
+      background: #ecf0f1;
+      padding: 15px;
+      border-radius: 4px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+    }
+
+    .instructions h3 {
+      font-size: 14px;
+      color: #2c3e50;
+      margin-bottom: 10px;
+    }
+
+    .instructions ol {
+      margin-left: 20px;
+      font-size: 13px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .instructions li {
+      margin-bottom: 5px;
+    }
+
+    .copy-button {
+      margin-top: 15px;
+    }
+
+    .success-message {
+      display: none;
+      padding: 10px;
+      background: #27ae60;
+      color: white;
+      border-radius: 4px;
+      text-align: center;
+      margin-top: 10px;
+      flex-shrink: 0;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .modal-buttons {
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Controls Panel -->
+    <div class="controls-panel">
+      <div class="app-header">
+        <h1>Certificate Generator</h1>
+        <p>Create custom certificates for Teachable</p>
+      </div>
+
+      <!-- Metadata Fields -->
+      <div class="control-section">
+        <h3 class="section-title">Metadata Fields</h3>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showStudentName" checked>
+          <label for="showStudentName">Student Name</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showCourseName" checked>
+          <label for="showCourseName">Course Name</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showSchoolName" checked>
+          <label for="showSchoolName">School Name</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showDate" checked>
+          <label for="showDate">Completion Date</label>
+        </div>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showCertId" checked>
+          <label for="showCertId">Certificate ID</label>
+        </div>
+      </div>
+
+      <!-- Custom Text -->
+      <div class="control-section">
+        <h3 class="section-title">Certificate Text</h3>
+
+        <div class="control-group">
+          <label for="titleText">Certificate Title</label>
+          <input type="text" id="titleText" value="CERTIFICATE">
+        </div>
+
+        <div class="control-group">
+          <label for="subtitleText">Subtitle</label>
+          <input type="text" id="subtitleText" value="of Completion">
+        </div>
+
+        <div class="control-group">
+          <label for="awardText">Award Text (before student name)</label>
+          <input type="text" id="awardText" value="This certificate is proudly presented to">
+        </div>
+
+        <div class="control-group">
+          <label for="completionText">Completion Text (before course name)</label>
+          <input type="text" id="completionText" value="For successfully completing">
+        </div>
+
+        <div class="control-group">
+          <label for="presentedByText">Presented By Text (before school name)</label>
+          <input type="text" id="presentedByText" value="Presented by">
+        </div>
+
+        <div class="control-group">
+          <label for="dateLabel">Date Label</label>
+          <input type="text" id="dateLabel" value="Date">
+        </div>
+
+        <div class="control-group">
+          <label for="certIdLabel">Certificate ID Label</label>
+          <input type="text" id="certIdLabel" value="Certificate ID">
+        </div>
+      </div>
+
+      <!-- Certificate Background -->
+      <div class="control-section">
+        <h3 class="section-title">Certificate Background</h3>
+        <p class="small-text" style="margin-bottom: 15px;">The main certificate paper background</p>
+
+        <div class="control-group">
+          <label>Background Type</label>
+          <p class="small-text" style="margin-bottom: 8px; color: #e74c3c;">⚠️ Background images may not render correctly in Teachable - use solid color for best results</p>
+          <div class="radio-group">
+            <div class="radio-option">
+              <input type="radio" id="certBgColor" name="certBgType" value="color" checked>
+              <label for="certBgColor">Color</label>
+            </div>
+            <div class="radio-option">
+              <input type="radio" id="certBgImage" name="certBgType" value="image">
+              <label for="certBgImage">Image</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group" id="certBgColorControls">
+          <label for="certBackgroundColor">Certificate Background Color</label>
+          <input type="color" id="certBackgroundColor" value="#ffffff">
+        </div>
+
+        <div class="control-group" id="certBgImageControls" style="display: none;">
+          <label for="certBackgroundImageUrl">Background Image URL</label>
+          <input type="url" id="certBackgroundImageUrl" placeholder="https://example.com/image.jpg">
+        </div>
+      </div>
+
+      <!-- Logo -->
+      <div class="control-section">
+        <h3 class="section-title">Logo</h3>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showLogo">
+          <label for="showLogo">Show Logo</label>
+        </div>
+
+        <div class="control-group">
+          <label for="logoUrl">Logo Image URL</label>
+          <input type="url" id="logoUrl" placeholder="https://example.com/logo.png">
+          <p class="small-text">Host your image online and enter the URL</p>
+        </div>
+
+        <div class="control-group">
+          <label for="logoSize">Logo Size (px)</label>
+          <input type="number" id="logoSize" value="60" min="20" max="150">
+        </div>
+      </div>
+
+      <!-- Signature -->
+      <div class="control-section">
+        <h3 class="section-title">Signature</h3>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showSignature">
+          <label for="showSignature">Show Signature</label>
+        </div>
+
+        <div class="control-group">
+          <label for="signatureUrl">Signature Image URL</label>
+          <input type="url" id="signatureUrl" placeholder="https://example.com/signature.png">
+          <p class="small-text">Host your image online and enter the URL</p>
+        </div>
+
+        <div class="control-group">
+          <label for="signatureSize">Signature Width (px)</label>
+          <input type="number" id="signatureSize" value="150" min="50" max="300">
+        </div>
+
+        <div class="control-group">
+          <label for="signatureLabel">Signature Label</label>
+          <input type="text" id="signatureLabel" placeholder="e.g., Director, John Smith">
+          <p class="small-text">Optional text below signature</p>
+        </div>
+      </div>
+
+      <!-- Decorative Image -->
+      <div class="control-section">
+        <h3 class="section-title">Decorative Image</h3>
+
+        <div class="checkbox-group">
+          <input type="checkbox" id="showDecorativeImage">
+          <label for="showDecorativeImage">Show Decorative Image</label>
+        </div>
+
+        <div class="control-group">
+          <label for="decorativeImageUrl">Decorative Image URL</label>
+          <input type="url" id="decorativeImageUrl" placeholder="https://example.com/seal.png">
+          <p class="small-text">Optional decorative element (seal, badge, etc.)</p>
+        </div>
+
+        <div class="control-group">
+          <label for="decorativeImageSize">Image Size (px)</label>
+          <input type="number" id="decorativeImageSize" value="80" min="40" max="200">
+        </div>
+      </div>
+
+      <!-- Typography -->
+      <div class="control-section">
+        <h3 class="section-title">Typography</h3>
+
+        <div class="control-group">
+          <label for="fontFamily">Font Family</label>
+          <select id="fontFamily">
+            <option value="Georgia, serif">Georgia</option>
+            <option value="'Playfair Display', serif">Playfair Display</option>
+            <option value="'Merriweather', serif">Merriweather</option>
+            <option value="'Lora', serif">Lora</option>
+            <option value="'Crimson Text', serif">Crimson Text</option>
+            <option value="'Libre Baskerville', serif">Libre Baskerville</option>
+            <option value="'Cormorant Garamond', serif">Cormorant Garamond</option>
+            <option value="'Montserrat', sans-serif">Montserrat</option>
+            <option value="'Open Sans', sans-serif">Open Sans</option>
+            <option value="'Roboto', sans-serif">Roboto</option>
+            <option value="'Raleway', sans-serif">Raleway</option>
+            <option value="'Great Vibes', cursive">Great Vibes (Script)</option>
+            <option value="'Pacifico', cursive">Pacifico (Script)</option>
+            <option value="'Dancing Script', cursive">Dancing Script</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="primaryColor">Primary Text Color</label>
+          <input type="color" id="primaryColor" value="#2c3e50">
+        </div>
+
+        <div class="control-group">
+          <label for="secondaryTextColor">Secondary Text Color</label>
+          <input type="color" id="secondaryTextColor" value="#555555">
+          <p class="small-text">Color for italicized descriptive text</p>
+        </div>
+
+        <div class="control-group">
+          <label for="accentColor">Accent Color</label>
+          <input type="color" id="accentColor" value="#d4af37">
+        </div>
+      </div>
+
+      <!-- Export Buttons -->
+      <div class="control-section">
+        <button id="exportButton" class="export-button">Export Code for Teachable</button>
+        <button id="resetButton" class="reset-button">Reset to Defaults</button>
+      </div>
+    </div>
+
+    <!-- Preview Panel -->
+    <div class="preview-panel">
+      <div class="preview-wrapper">
+        <div class="preview-label">LIVE PREVIEW</div>
+        <div id="certificatePreview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Teachable Certificate Code</h2>
+        <button class="close-button" id="closeModal">&times;</button>
+      </div>
+
+      <div class="modal-scroll-area">
+        <div class="instructions">
+          <h3>How to add to Teachable:</h3>
+          <ol>
+            <li>Click <strong>"New certificate"</strong> in your Teachable admin</li>
+            <li>Select <strong>"Create a custom certificate"</strong></li>
+            <li>Paste the code below and save</li>
+          </ol>
+        </div>
+
+        <div class="code-output" id="codeOutput"></div>
+      </div>
+
+      <div class="modal-buttons">
+        <button class="copy-button" id="copyButton">Copy to Clipboard</button>
+        <div class="success-message" id="successMessage">✓ Code copied to clipboard!</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Google Fonts loading
+    const fontLinks = [
+      'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Lora:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Crimson+Text:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Raleway:wght@400;700&display=swap',
+      'https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap',
+      'https://fonts.googleapis.com/css2?family=Pacifico&display=swap',
+      'https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap'
+    ];
+
+    fontLinks.forEach(link => {
+      const linkElement = document.createElement('link');
+      linkElement.rel = 'stylesheet';
+      linkElement.href = link;
+      document.head.appendChild(linkElement);
+    });
+
+    // Get all controls
+    const controls = {
+      showStudentName: document.getElementById('showStudentName'),
+      showCourseName: document.getElementById('showCourseName'),
+      showSchoolName: document.getElementById('showSchoolName'),
+      showDate: document.getElementById('showDate'),
+      showCertId: document.getElementById('showCertId'),
+      titleText: document.getElementById('titleText'),
+      subtitleText: document.getElementById('subtitleText'),
+      awardText: document.getElementById('awardText'),
+      completionText: document.getElementById('completionText'),
+      presentedByText: document.getElementById('presentedByText'),
+      dateLabel: document.getElementById('dateLabel'),
+      certIdLabel: document.getElementById('certIdLabel'),
+      certBgType: document.getElementsByName('certBgType'),
+      certBackgroundColor: document.getElementById('certBackgroundColor'),
+      certBackgroundImageUrl: document.getElementById('certBackgroundImageUrl'),
+      showLogo: document.getElementById('showLogo'),
+      logoUrl: document.getElementById('logoUrl'),
+      logoSize: document.getElementById('logoSize'),
+      showSignature: document.getElementById('showSignature'),
+      signatureUrl: document.getElementById('signatureUrl'),
+      signatureSize: document.getElementById('signatureSize'),
+      signatureLabel: document.getElementById('signatureLabel'),
+      showDecorativeImage: document.getElementById('showDecorativeImage'),
+      decorativeImageUrl: document.getElementById('decorativeImageUrl'),
+      decorativeImageSize: document.getElementById('decorativeImageSize'),
+      fontFamily: document.getElementById('fontFamily'),
+      primaryColor: document.getElementById('primaryColor'),
+      secondaryTextColor: document.getElementById('secondaryTextColor'),
+      accentColor: document.getElementById('accentColor')
+    };
+
+    // Certificate background type controls
+    document.querySelectorAll('input[name="certBgType"]').forEach(radio => {
+      radio.addEventListener('change', function() {
+        document.getElementById('certBgColorControls').style.display = this.value === 'color' ? 'block' : 'none';
+        document.getElementById('certBgImageControls').style.display = this.value === 'image' ? 'block' : 'none';
+        updatePreview();
+      });
+    });
+
+    // Auto-update preview on any change
+    document.querySelectorAll('input, select, textarea').forEach(element => {
+      element.addEventListener('input', updatePreview);
+      element.addEventListener('change', updatePreview);
+    });
+
+    function getCertBackgroundStyle() {
+      const certBgType = document.querySelector('input[name="certBgType"]:checked').value;
+
+      if (certBgType === 'color') {
+        return `background: ${controls.certBackgroundColor.value};`;
+      } else if (certBgType === 'image') {
+        const imageUrl = controls.certBackgroundImageUrl.value;
+        if (imageUrl) {
+          return `background-image: url('${imageUrl}'); background-repeat: repeat; background-position: center;`;
+        }
+      }
+      return 'background: #ffffff;';
+    }
+
+    function getLogoUrl() {
+      return controls.logoUrl.value;
+    }
+
+    function getSignatureUrl() {
+      return controls.signatureUrl.value;
+    }
+
+    function getDecorativeImageUrl() {
+      return controls.decorativeImageUrl.value;
+    }
+
+    function generateCertificateHTML() {
+      const config = {
+        showStudentName: controls.showStudentName.checked,
+        showCourseName: controls.showCourseName.checked,
+        showSchoolName: controls.showSchoolName.checked,
+        showDate: controls.showDate.checked,
+        showCertId: controls.showCertId.checked,
+        titleText: controls.titleText.value,
+        subtitleText: controls.subtitleText.value,
+        awardText: controls.awardText.value,
+        completionText: controls.completionText.value,
+        presentedByText: controls.presentedByText.value,
+        dateLabel: controls.dateLabel.value,
+        certIdLabel: controls.certIdLabel.value,
+        certBgStyle: getCertBackgroundStyle(),
+        showLogo: controls.showLogo.checked,
+        logoUrl: getLogoUrl(),
+        logoSize: controls.logoSize.value,
+        showSignature: controls.showSignature.checked,
+        signatureUrl: getSignatureUrl(),
+        signatureSize: controls.signatureSize.value,
+        signatureLabel: controls.signatureLabel.value,
+        showDecorativeImage: controls.showDecorativeImage.checked,
+        decorativeImageUrl: getDecorativeImageUrl(),
+        decorativeImageSize: controls.decorativeImageSize.value,
+        fontFamily: controls.fontFamily.value,
+        primaryColor: controls.primaryColor.value,
+        secondaryTextColor: controls.secondaryTextColor.value,
+        accentColor: controls.accentColor.value
+      };
+
+      // Calculate dynamic sizes based on what's shown
+      let titleSize = 40;
+      let subtitleSize = 18;
+      let nameSize = 36;
+      let contentPadding = 35;
+
+      const metadataCount = [
+        config.showStudentName,
+        config.showCourseName,
+        config.showSchoolName,
+        config.showDate,
+        config.showCertId,
+        config.showSignature
+      ].filter(Boolean).length;
+
+      if (metadataCount >= 5) {
+        titleSize = 36;
+        subtitleSize = 16;
+        nameSize = 32;
+        contentPadding = 25;
+      }
+
+      // Use img tag for background - works best in Teachable
+      const certBgType = document.querySelector('input[name="certBgType"]:checked').value;
+      const usingBgImage = certBgType === 'image' && controls.certBackgroundImageUrl.value;
+      const bgImageUrl = controls.certBackgroundImageUrl.value;
+
+      let html = `<style>
+  .certificate-container {
+    width: 800px;
+    height: 600px;
+    ${usingBgImage ? 'background: transparent;' : config.certBgStyle}
+    font-family: ${config.fontFamily};
+    padding: ${contentPadding}px;
+    box-sizing: border-box;
+    display: block;
+    text-align: center;
+    position: relative;
+  }
+
+  ${usingBgImage ? `.certificate-bg-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    z-index: 0;
+  }` : ''}
+
+  .certificate-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100%;
+  }
+
+  .certificate-content > * {
+    flex-shrink: 0;
+  }`;
+
+      if (config.showLogo && config.logoUrl) {
+        html += `
+
+  .certificate-logo {
+    width: ${config.logoSize}px;
+    height: auto;
+    margin-bottom: 15px;
+  }`;
+      }
+
+      if (config.showSignature && config.signatureUrl) {
+        html += `
+
+  .signature-container {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .signature-image {
+    width: ${config.signatureSize}px;
+    height: auto;
+    margin-bottom: 8px;
+  }
+
+  .signature-label {
+    font-size: 12px;
+    color: ${config.primaryColor};
+    font-weight: 600;
+  }`;
+      }
+
+      if (config.showDecorativeImage && config.decorativeImageUrl) {
+        html += `
+
+  .decorative-image {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    width: ${config.decorativeImageSize}px;
+    height: auto;
+    opacity: 0.9;
+  }`;
+      }
+
+      html += `
+
+  .certificate-title {
+    font-size: ${titleSize}px;
+    color: ${config.primaryColor};
+    letter-spacing: 4px;
+    margin-bottom: 5px;
+    font-weight: 700;
+  }
+
+  .certificate-subtitle {
+    font-size: ${subtitleSize}px;
+    color: ${config.accentColor};
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .award-text {
+    font-size: 13px;
+    color: ${config.secondaryTextColor};
+    margin: 8px 0;
+    font-style: italic;
+  }
+
+  .student-name {
+    font-size: ${nameSize}px;
+    color: ${config.primaryColor};
+    font-weight: bold;
+    margin: 12px 0;
+    padding: 10px 25px;
+  }
+
+  .course-name {
+    font-size: 20px;
+    color: ${config.primaryColor};
+    font-weight: 600;
+    margin: 10px 0;
+  }
+
+  .school-name {
+    font-size: 16px;
+    color: ${config.accentColor};
+    margin: 8px 0;
+    font-weight: 600;
+  }
+
+  .meta-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-top: 20px;
+    font-size: 11px;
+    color: ${config.secondaryTextColor};
+  }
+
+  .meta-item {
+    text-align: center;
+  }
+
+  .meta-label {
+    font-weight: 600;
+    margin-bottom: 3px;
+    color: ${config.primaryColor};
+  }
+</style>
+
+<div class="certificate-container">`;
+
+      // Add background image as HTML img tag if using image background
+      if (usingBgImage && bgImageUrl) {
+        html += `
+  <img src="${bgImageUrl}" alt="" class="certificate-bg-image">`;
+      }
+
+      html += `
+  <div class="certificate-content">`;
+
+      if (config.showLogo && config.logoUrl) {
+        html += `\n    <img src="${config.logoUrl}" alt="Logo" class="certificate-logo">`;
+      }
+
+      html += `
+
+    <h1 class="certificate-title">${config.titleText}</h1>
+    <h2 class="certificate-subtitle">${config.subtitleText}</h2>`;
+
+      if (config.showStudentName) {
+        html += `
+
+    <p class="award-text">${config.awardText}</p>
+    <div class="student-name">{{ block.student_name }}</div>`;
+      }
+
+      if (config.showCourseName) {
+        html += `
+
+    <p class="award-text">${config.completionText}</p>
+    <div class="course-name">{{ course.name }}</div>`;
+      }
+
+      if (config.showSchoolName) {
+        html += `
+
+    <p class="award-text">${config.presentedByText}</p>
+    <div class="school-name">{{ current_school.name }}</div>`;
+      }
+
+      if (config.showDate || config.showCertId) {
+        html += `
+
+    <div class="meta-info">`;
+
+        if (config.showDate) {
+          html += `
+      <div class="meta-item">
+        <div class="meta-label">${config.dateLabel}</div>
+        <div>{{ course.report_card.certificate_issued_at | date: "%B %d, %Y" }}</div>
+      </div>`;
+        }
+
+        if (config.showCertId) {
+          html += `
+      <div class="meta-item">
+        <div class="meta-label">${config.certIdLabel}</div>
+        <div>{{ course.report_card.certificate_serial_number }}</div>
+      </div>`;
+        }
+
+        html += `
+    </div>`;
+      }
+
+      if (config.showSignature && config.signatureUrl) {
+        html += `
+
+    <div class="signature-container">
+      <img src="${config.signatureUrl}" alt="Signature" class="signature-image">`;
+
+        if (config.signatureLabel) {
+          html += `
+      <div class="signature-label">${config.signatureLabel}</div>`;
+        }
+
+        html += `
+    </div>`;
+      }
+
+      if (config.showDecorativeImage && config.decorativeImageUrl) {
+        html += `
+
+    <img src="${config.decorativeImageUrl}" alt="Decoration" class="decorative-image">`;
+      }
+
+      html += `
+  </div>
+</div>`;
+
+      return html;
+    }
+
+    function updatePreview() {
+      const html = generateCertificateHTML();
+
+      // Create preview with sample data
+      let previewHtml = html
+        .replace('{{ block.student_name }}', 'John Doe')
+        .replace('{{ course.name }}', 'Advanced Web Development')
+        .replace('{{ current_school.name }}', 'Your School Name')
+        .replace('{{ course.report_card.certificate_issued_at | date: "%B %d, %Y" }}', 'November 5, 2025')
+        .replace('{{ course.report_card.certificate_serial_number }}', 'CERT-2025-001234');
+
+      document.getElementById('certificatePreview').innerHTML = previewHtml;
+    }
+
+    function exportCode() {
+      const html = generateCertificateHTML();
+      document.getElementById('codeOutput').textContent = html;
+      document.getElementById('exportModal').classList.add('active');
+    }
+
+    function resetToDefaults() {
+      if (confirm('Are you sure you want to reset all settings to defaults? This cannot be undone.')) {
+        // Reset all checkboxes
+        controls.showStudentName.checked = true;
+        controls.showCourseName.checked = true;
+        controls.showSchoolName.checked = true;
+        controls.showDate.checked = true;
+        controls.showCertId.checked = true;
+        controls.showLogo.checked = false;
+        controls.showSignature.checked = false;
+        controls.showDecorativeImage.checked = false;
+
+        // Reset text inputs
+        controls.titleText.value = 'CERTIFICATE';
+        controls.subtitleText.value = 'of Completion';
+        controls.awardText.value = 'This certificate is proudly presented to';
+        controls.completionText.value = 'For successfully completing';
+        controls.presentedByText.value = 'Presented by';
+        controls.dateLabel.value = 'Date';
+        controls.certIdLabel.value = 'Certificate ID';
+
+        // Reset background settings
+        document.getElementById('certBgColor').checked = true;
+        document.getElementById('certBgColorControls').style.display = 'block';
+        document.getElementById('certBgImageControls').style.display = 'none';
+        controls.certBackgroundColor.value = '#ffffff';
+
+        // Reset sizes
+        controls.logoSize.value = 60;
+        controls.signatureSize.value = 150;
+        controls.decorativeImageSize.value = 80;
+        controls.signatureLabel.value = '';
+
+        // Reset URLs
+        controls.certBackgroundImageUrl.value = '';
+        controls.logoUrl.value = '';
+        controls.signatureUrl.value = '';
+        controls.decorativeImageUrl.value = '';
+
+        // Reset colors
+        controls.primaryColor.value = '#2c3e50';
+        controls.secondaryTextColor.value = '#555555';
+        controls.accentColor.value = '#d4af37';
+
+        // Reset font
+        controls.fontFamily.value = 'Georgia, serif';
+
+        // Update preview
+        updatePreview();
+      }
+    }
+
+    // Event listeners
+    document.getElementById('exportButton').addEventListener('click', exportCode);
+    document.getElementById('resetButton').addEventListener('click', resetToDefaults);
+
+    document.getElementById('closeModal').addEventListener('click', function() {
+      document.getElementById('exportModal').classList.remove('active');
+    });
+
+    document.getElementById('copyButton').addEventListener('click', function() {
+      const code = document.getElementById('codeOutput').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const successMsg = document.getElementById('successMessage');
+        successMsg.classList.add('show');
+        setTimeout(() => {
+          successMsg.classList.remove('show');
+        }, 2000);
+      });
+    });
+
+    // Close modal on outside click
+    document.getElementById('exportModal').addEventListener('click', function(e) {
+      if (e.target === this) {
+        this.classList.remove('active');
+      }
+    });
+
+    // Initial preview
+    updatePreview();
+  </script>
+</body>
+</html>
